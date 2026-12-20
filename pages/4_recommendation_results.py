@@ -38,6 +38,13 @@ if not ahp_result:
     st.warning("Please calculate Fuzzy AHP weights first.")
     st.stop()
 
+if ahp_result.get("consistency_status") != "Acceptable":
+    st.error(
+        "Fuzzy AHP consistency is not acceptable. "
+        "Please revise your pairwise comparisons in Page 3."
+    )
+    st.stop()
+
 if eligibility_results is None:
     st.warning(
         "Please complete DBMS Eligibility and Criteria Selection first."
@@ -177,26 +184,39 @@ st.caption(
     "applied after validation."
 )
 
+DEFAULT_SCORE_MATRIX = (
+    "data/benchmark_results/dbms_score_matrix_verified.csv"
+)
+
+use_default_matrix = st.checkbox(
+    "Use the project's verified DBMS score matrix",
+    value=True
+)
+
 uploaded_file = st.file_uploader(
-    "Upload DBMS Score Matrix",
+    "Upload a different DBMS Score Matrix (optional)",
     type=["csv"],
     key="dbms_score_upload"
 )
+
+if use_default_matrix or uploaded_file is None:
+    score_df = pd.read_csv(DEFAULT_SCORE_MATRIX)
+    file_signature = hashlib.sha256(
+        score_df.to_csv(index=False).encode("utf-8")
+    ).hexdigest()
+else:
+    file_bytes = uploaded_file.getvalue()
+    file_signature = hashlib.sha256(file_bytes).hexdigest()
+    score_df = pd.read_csv(uploaded_file)
 
 
 # --------------------------------------------------
 # 5. VALIDATE AND FILTER SCORE MATRIX
 # --------------------------------------------------
 
-if uploaded_file is not None:
+if use_default_matrix or uploaded_file is not None:
 
     try:
-
-        file_bytes = uploaded_file.getvalue()
-
-        file_signature = hashlib.sha256(
-            file_bytes
-        ).hexdigest()
 
         previous_signature = st.session_state.get(
             "score_file_signature"
@@ -211,8 +231,6 @@ if uploaded_file is not None:
             st.session_state.pop("topsis_result", None)
             st.session_state.pop("explanation_result", None)
             st.session_state.pop("sensitivity_result", None)
-
-        score_df = pd.read_csv(uploaded_file)
 
         st.subheader("Uploaded File Preview")
 
