@@ -172,8 +172,9 @@ st.caption(
 )
 
 st.caption(
-    "The uploaded matrix should contain all seven DBMS alternatives. "
-    "Eligibility filtering is applied after validation."
+    "The uploaded matrix should contain all six DBMS alternatives "
+    "and the six evaluation criteria. Eligibility filtering is "
+    "applied after validation."
 )
 
 uploaded_file = st.file_uploader(
@@ -315,11 +316,7 @@ if uploaded_file is not None:
             st.header("Final DBMS Recommendation")
 
             criterion_directions = {
-                item["criterion_id"]: (
-                    "cost"
-                    if item["criterion_id"] == "cost"
-                    else "benefit"
-                )
+                item["criterion_id"]: "benefit"
                 for item in selected_criteria
             }
 

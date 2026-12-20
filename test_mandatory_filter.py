@@ -9,12 +9,11 @@ PROFILE = {
 
 DBMS_IDS = [
     "postgresql",
-    "mysql",
-    "sql_server",
     "mongodb",
+    "mysql",
     "couchbase",
     "cassandra",
-    "influxdb"
+    "mariadb"
 ]
 
 

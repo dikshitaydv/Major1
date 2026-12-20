@@ -392,12 +392,11 @@ def load_complete_score_matrix(workbook_path=None):
 
 DBMS_IDS = [
     "postgresql",
-    "mysql",
-    "sql_server",
     "mongodb",
+    "mysql",
     "couchbase",
     "cassandra",
-    "influxdb"
+    "mariadb",
 ]
 
 SCORE_MATRIX_REQUIRED_COLUMNS = [
@@ -441,8 +440,9 @@ def validate_score_matrix(dataframe, selected_criteria):
         "justification"
     ]:
         df[column] = df[column].fillna("").astype(str).str.strip()
-
-    invalid_dbms = sorted(set(df["dbms_id"]) - set(DBMS_IDS))
+    invalid_dbms = sorted(
+        set(df["dbms_id"]) - set(DBMS_IDS)
+    )
 
     if invalid_dbms:
         errors.append(
@@ -453,15 +453,25 @@ def validate_score_matrix(dataframe, selected_criteria):
         item["criterion_id"] for item in selected_criteria
     ]
 
+    valid_criterion_ids = {
+        "performance",
+        "scalability",
+        "security",
+        "query_indexing",
+        "data_model",
+        "cost"
+    }
+
     invalid_criteria = sorted(
-        set(df["criterion_id"]) - set(selected_ids)
+        set(df["criterion_id"]) - valid_criterion_ids
     )
 
     if invalid_criteria:
         errors.append(
-            "The file contains criteria that were not selected: "
+            "The file contains unknown criteria: "
             + ", ".join(invalid_criteria)
         )
+
 
     duplicates = df[
         df.duplicated(

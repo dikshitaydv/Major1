@@ -1,12 +1,11 @@
 
 DBMS_CATALOGUE = {
     "postgresql": "PostgreSQL",
-    "mysql": "MySQL",
-    "sql_server": "Microsoft SQL Server",
     "mongodb": "MongoDB",
+    "mysql": "MySQL",
     "couchbase": "Couchbase",
-    "cassandra": "Apache Cassandra",
-    "influxdb": "InfluxDB"
+    "cassandra": "Cassandra",
+    "mariadb": "MariaDB"
 }
 
 REQUIREMENT_MAP = {
